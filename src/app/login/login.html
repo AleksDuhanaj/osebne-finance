@@ -1,0 +1,14 @@
+<app-page-title title="Prijava" description="Odpri svoje lokalne finančne podatke."></app-page-title>
+<div class="account">
+  <mat-card appearance="outlined" class="panel">
+    <form (ngSubmit)="submit()">
+
+      <app-field label="E-pošta" kind="email" autocomplete="email" [(value)]="email"></app-field>
+      <app-field label="Geslo" kind="password" autocomplete="current-password" [(value)]="password"></app-field>
+      <p class="hint">Podatki ostanejo v tem brskalniku. Uporabi testni e-naslov in testno geslo.</p>
+      @if (error) { <p class="form-error" role="alert">{{ error }}</p> }
+      <button type="submit" class="primary" mat-flat-button [disabled]="busy">Prijavi se</button>
+      <a routerLink="/registracija">Registriraj se</a>
+    </form>
+  </mat-card>
+</div>

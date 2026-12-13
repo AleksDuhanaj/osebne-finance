@@ -1,0 +1,15 @@
+.bank-layout { align-items: start; }
+.bank-layout .panel { height: auto; }
+.bank-total {
+  display: grid; gap: 4px; background: #24213a; border: 1px solid #3d3459;
+  border-radius: 12px; padding: 14px; color: #e2d9ff;
+}
+.bank-total.savings { background: #173331; border-color: #2b504a; color: #b6f3da; }
+.bank-total strong { font-size: clamp(1.35rem, 3.2vw, 2.25rem); overflow-wrap: anywhere; }
+.bank-breakdown { margin: 10px 0 18px; }
+.bank-breakdown div {
+  display: flex; justify-content: space-between; gap: 9px;
+  padding: 9px 0; border-bottom: 1px solid #2b2c40;
+}
+.bank-breakdown dd { margin: 0; text-align: right; font-weight: 650; overflow-wrap: anywhere; min-width: 0; }
+form { margin-top: 15px; }

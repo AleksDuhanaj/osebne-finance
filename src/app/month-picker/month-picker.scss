@@ -1,0 +1,17 @@
+@use '@angular/material' as mat;
+
+:host { display: block; }
+.period-control { display: flex; flex-wrap: wrap; align-items: center; gap: 7px; padding: 5px 0 12px; }
+.period-field {
+  @include mat.form-field-overrides((
+    outlined-container-shape: 12px,
+    container-height: 40px,
+    container-vertical-padding: 8px,
+  ));
+  font-size: .86rem;
+}
+.period-year { width: 86px; }
+.period-month { width: 122px; }
+.period-step { min-width: 32px; font-size: 1rem; line-height: 20px; border-radius: 12px; }
+.current-period { font-size: .82rem; border-radius: 12px; }
+.hint { margin: 0 0 0 4px; }

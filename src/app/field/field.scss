@@ -1,0 +1,13 @@
+@use '@angular/material' as mat;
+
+:host {
+  display: block;
+  min-width: 0;
+}
+mat-form-field {
+  width: 100%;
+}
+
+.calendar-field {
+  @include mat.form-field-overrides((outlined-container-shape: 12px));
+}

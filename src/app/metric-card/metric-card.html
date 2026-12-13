@@ -1,0 +1,8 @@
+<mat-card appearance="outlined" class="panel metric-card"
+  [class.positive-card]="tone() === 'positive'" [class.negative-card]="tone() === 'negative'">
+  <p class="metric-label">{{ label() }}</p>
+  <strong class="metric-amount" [class.positive]="tone() === 'positive'" [class.negative]="tone() === 'negative'">
+    {{ amount() }}
+  </strong>
+  <p class="hint">{{ note() }}</p>
+</mat-card>

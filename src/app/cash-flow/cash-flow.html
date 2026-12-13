@@ -1,0 +1,23 @@
+<h2>Denarni tok</h2>
+<p class="hint">Zadnjih šest mesecev do izbranega meseca</p>
+<ul class="legend" aria-label="Legenda">
+  <li><span class="income"></span> Prihodki</li>
+  <li><span class="expense"></span> Odhodki</li>
+</ul>
+<ul class="chart" aria-label="Mesečni prihodki, odhodki in neto tok">
+  @for (period of months(); track period.key) {
+    <li [title]="period.key + ' · Prihodki ' + euro(period.income) + ' · Odhodki ' + euro(period.expense)">
+      <span class="bars inflow" aria-hidden="true">
+        <span class="income" [style.height.%]="100 * period.income / scale()"></span>
+      </span>
+      <span class="bars outflow" aria-hidden="true">
+        <span class="expense" [style.height.%]="100 * period.expense / scale()"></span>
+      </span>
+      <span aria-hidden="true">{{ period.label }}</span>
+      <span class="net-label" aria-hidden="true" [class.negative]="period.expense > period.income">
+        {{ shortNet(period.income - period.expense) }}
+      </span>
+      <span class="sr-only">{{ period.key }}. Prihodki {{ euro(period.income) }}. Odhodki {{ euro(period.expense) }}. Neto tok {{ euro(period.income - period.expense) }}.</span>
+    </li>
+  }
+</ul>

@@ -1,0 +1,80 @@
+<app-page-title title="Analitika" description="Primerjaj mesece in poglej, kam gre največ denarja."></app-page-title>
+<app-month-picker></app-month-picker>
+<div class="grid three">
+  <app-metric-card label="Prihodki" [amount]="euro(store.income())" tone="positive"
+    [note]="comparison(store.income(), previous().income)"></app-metric-card>
+  <app-metric-card label="Odhodki" [amount]="euro(store.expenses())" tone="negative"
+    [note]="comparison(store.expenses(), previous().expenses)"></app-metric-card>
+  <app-metric-card label="Stopnja prihranka" [amount]="store.savingsRate()"
+    note="Delež prihodkov, ki ostane po odhodkih"></app-metric-card>
+</div>
+<div class="grid split analytics-charts">
+  <mat-card appearance="outlined" class="panel">
+    <app-cash-flow [month]="store.month()" [transactions]="store.data().transactions"></app-cash-flow>
+  </mat-card>
+  <mat-card appearance="outlined" class="panel">
+    <h2>Sestava {{ mode() === 'expense' ? 'odhodkov' : 'prihodkov' }}</h2>
+    <div class="actions">
+      <button type="button" class="view-button" [attr.aria-pressed]="mode() === 'expense'" (click)="mode.set('expense')">Odhodki</button>
+      <button type="button" class="view-button" [attr.aria-pressed]="mode() === 'income'" (click)="mode.set('income')">Prihodki</button>
+    </div>
+    @if (categories().length) {
+      <div class="ring" [style.background]="chartBackground()" aria-hidden="true">
+        <div><strong>{{ euro(categoryTotal()) }}</strong></div>
+      </div>
+      <ul class="category-list">
+        @for (category of categories(); track $index) {
+          <li><span class="swatch" [style.background]="category.color"></span>
+            <span>{{ category.category }}</span>
+            <strong>{{ euro(category.cents) }}</strong>
+            <span class="hint">{{ category.share.toFixed(0) }} %</span>
+          </li>
+        }
+      </ul>
+    } @else { <p class="hint">Za ta prikaz v izbranem mesecu ni transakcij.</p> }
+  </mat-card>
+</div>
+<mat-card appearance="outlined" class="panel signed-panel">
+  <h2>Prihodki in odhodki po kategorijah</h2>
+  @if (categoryColumns().length) {
+    <p class="hint">Prihodki segajo nad 0 €, odhodki pod 0 €. Vsaka kategorija ima svojo barvo.</p>
+    <div class="signed-scroll" tabindex="0" role="region" aria-label="Graf kategorij">
+      <ul class="signed-chart">
+        @for (category of categoryColumns(); track category.key) {
+          <li>
+            <div class="signed-half top">
+              @if (category.amount > 0) { <span [style.background]="category.color" [style.height.%]="100 * category.amount / scale()"></span> }
+            </div>
+            <div class="signed-half bottom">
+              @if (category.amount < 0) { <span [style.background]="category.color" [style.height.%]="-100 * category.amount / scale()"></span> }
+            </div>
+            <strong [style.color]="category.color">{{ category.label }}</strong>
+            <span [class.negative]="category.amount < 0" [class.positive]="category.amount > 0">{{ signedEuro(category.amount) }}</span>
+          </li>
+        }
+      </ul>
+    </div>
+  } @else { <p class="hint">Za ta mesec še ni transakcij.</p> }
+</mat-card>
+<div class="grid two">
+  <mat-card appearance="outlined" class="panel">
+    <h2>Največji odhodki</h2>
+    <ul class="detail-list">
+      @for (tx of largestExpenses(); track tx.id) {
+        <li><div><strong>{{ tx.description }}</strong><p class="hint">{{ tx.category }} · {{ tx.date }}</p></div>
+          <strong class="negative">{{ signedEuro(tx.cents) }}</strong></li>
+      } @empty { <li class="hint">V tem mesecu še ni odhodkov.</li> }
+    </ul>
+    <a routerLink="/transakcije" class="text-link">Odpri transakcije in izvoz →</a>
+  </mat-card>
+  <mat-card appearance="outlined" class="panel">
+    <h2>Mesečni povzetek</h2>
+    <ul class="detail-list">
+      <li><span>Prihodki</span><strong class="positive">{{ signedEuro(store.income()) }}</strong></li>
+      <li><span>Odhodki</span><strong class="negative">{{ signedEuro(-store.expenses()) }}</strong></li>
+      <li><span>Neto tok</span><strong [class.negative]="net() < 0" [class.positive]="net() > 0">{{ signedEuro(net()) }}</strong></li>
+      <li><span>Število transakcij</span><strong>{{ store.monthlyTransactions().length }}</strong></li>
+    </ul>
+    @if (net() < 0) { <p class="negative">Odhodki so višji od prihodkov za {{ euro(-net()) }}.</p> }
+  </mat-card>
+</div>

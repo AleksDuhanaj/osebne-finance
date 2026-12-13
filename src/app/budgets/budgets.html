@@ -1,0 +1,28 @@
+<app-page-title title="Proračuni" description="Nastavi mesečno omejitev in spremljaj porabo po kategoriji."></app-page-title>
+<app-month-picker></app-month-picker>
+<div class="grid three">
+  @for (budget of store.monthlyBudgets(); track budget.id) {
+    @let spent = store.spent(budget.category);
+    <mat-card appearance="outlined" class="panel">
+      <h2>{{ budget.category }}</h2>
+      <div class="progress-label"><span>Porabljeno</span><strong>{{ euro(spent) }} / {{ euro(budget.cents) }}</strong></div>
+      <mat-progress-bar mode="determinate" [value]="progress(spent, budget.cents)" [attr.aria-label]="budget.category"></mat-progress-bar>
+      @if (spent > budget.cents) {
+        <p class="form-error">Presežek {{ euro(spent - budget.cents) }}</p>
+      } @else { <p class="hint">Preostanek {{ euro(budget.cents - spent) }}</p> }
+      <div class="actions">
+        <button type="button" mat-button (click)="category = budget.category; amount = (budget.cents / 100).toFixed(2)">Uredi</button>
+        <button type="button" mat-button (click)="remove(budget.id)">Izbriši</button>
+      </div>
+    </mat-card>
+  } @empty { <p class="hint">Za ta mesec še nimaš omejitev.</p> }
+</div>
+<mat-card appearance="outlined" class="panel">
+  <h2>Mesečna omejitev</h2>
+  <form class="inline-form" (ngSubmit)="save()">
+    <app-field label="Kategorija transakcije" [(value)]="category"></app-field>
+    <app-field label="Omejitev v EUR" inputMode="decimal" [centEntry]="true" [(value)]="amount"></app-field>
+    <button type="submit" class="primary" mat-flat-button>Shrani omejitev</button>
+    @if (error) { <p class="form-error" role="alert">{{ error }}</p> }
+  </form>
+</mat-card>

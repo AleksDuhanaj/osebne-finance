@@ -1,0 +1,19 @@
+:host { background: #151623; border-inline-end: 1px solid #2b2c40; }
+header { position: sticky; top: 0; }
+mat-toolbar { padding: 0; height: auto; background: transparent; color: inherit; font: inherit; white-space: normal; }
+.wrap { display: flex; flex-direction: column; width: 100%; gap: 30px; min-height: 100dvh; padding: 24px 14px; }
+a { color: #c4c5dc; text-decoration: none; }
+.brand { display: flex; gap: 9px; align-items: center; padding-inline: 5px; color: #f4f2ff; font-weight: 750; white-space: nowrap; }
+.brand-mark { display: grid; place-items: center; width: 34px; height: 34px; border-radius: 9px; color: #19152d; background: #b6a4ff; }
+nav { display: grid; gap: 6px; }
+nav a, .signin { display: flex; align-items: center; gap: 9px; padding: 10px 11px; border-radius: 8px; }
+nav a:hover, nav a.active, .signin:hover, .signin.active { background: #282440; color: #ded3ff; }
+.signin { margin-top: auto; border: 1px solid #41415d; }
+button.signin { color: #c4c5dc; background: transparent; cursor: pointer; font: inherit; }
+@media (max-width: 860px) {
+  :host { border-inline-end: 0; border-bottom: 1px solid #2b2c40; }
+  .wrap { flex-direction: row; align-items: center; justify-content: space-between; flex-wrap: wrap; min-height: 0; gap: 10px; padding: 12px 14px; }
+  nav { display: flex; flex-wrap: wrap; order: 3; width: 100%; gap: 4px; }
+  nav a, .signin { padding: 7px 8px; font-size: .86rem; }
+  .signin { margin-top: 0; }
+}

@@ -1,0 +1,7 @@
+:host {
+  display: block;
+}
+.goal-title { display: flex; justify-content: space-between; gap: 12px; }
+.goal-title strong { align-self: start; color: #b6a4ff; white-space: nowrap; }
+.goal-shortcuts { margin-top: 12px; }
+:host > .panel { height: auto; }

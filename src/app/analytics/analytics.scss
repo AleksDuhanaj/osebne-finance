@@ -1,0 +1,48 @@
+.ring {
+  width: min(154px, 100%);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  margin: 15px auto;
+  display: grid;
+  place-items: center;
+}
+.ring > div {
+  display: grid;
+  place-items: center;
+  width: 76%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: #191b29;
+  padding: 8px;
+  overflow-wrap: anywhere;
+  text-align: center;
+}
+.category-list { padding: 0; margin: 14px 0 0; list-style: none; }
+.category-list li {
+  display: grid;
+  grid-template-columns: 9px minmax(0, 1fr) auto auto;
+  align-items: baseline;
+  gap: 8px;
+  padding: 8px 0;
+  border-bottom: 1px solid #2b2c40;
+}
+.swatch { width: 8px; height: 8px; border-radius: 2px; }
+.signed-scroll { overflow-x: auto; margin-block: 14px; }
+.signed-chart { display: flex; padding: 0; margin: 0; list-style: none; }
+.signed-chart li { text-align: center; flex: 1 0 102px; min-width: 0; font-size: .82rem; }
+.signed-chart li > strong, .signed-chart li > span { display: block; padding: 3px 4px; overflow-wrap: anywhere; }
+.signed-half { height: 88px; display: flex; justify-content: center; background: repeating-linear-gradient(to top, #303249 0 1px, transparent 1px 29px); }
+.signed-half.top { align-items: end; border-bottom: 1px solid #9396b5; }
+.signed-half.bottom { align-items: start; }
+.signed-half span { width: 30px; border-radius: 4px; }
+.detail-list { margin: 0; padding: 0; list-style: none; }
+.detail-list li { display: flex; justify-content: space-between; gap: 12px; border-bottom: 1px solid #2b2c40; padding: 10px 0; }
+.detail-list strong { overflow-wrap: anywhere; }
+.panel + .grid { margin-top: 18px; }
+.analytics-charts { align-items: start; }
+.analytics-charts > .panel { height: auto; }
+.signed-chart { min-width: max-content; }
+.signed-chart li { flex: 1 0 84px; width: 84px; }
+.signed-half { height: 49px; background: repeating-linear-gradient(to top, #303249 0 1px, transparent 1px 24px); }
+.signed-half span { width: 24px; }
+.signed-panel { height: auto; }

@@ -1,0 +1,49 @@
+<app-page-title title="Bančno stanje" description="Stanje računa in denar, ki ga želiš dati na stran."></app-page-title>
+<app-month-picker></app-month-picker>
+<div class="grid two bank-layout">
+  <mat-card appearance="outlined" class="panel">
+    <h2>Tekoči račun</h2>
+    <div class="bank-total">
+      <span>Trenutno stanje</span>
+      <strong [class.negative]="(store.bankBalance() ?? 0) < 0">{{ amountOrDash(store.bankBalance()) }}</strong>
+    </div>
+    <dl class="bank-breakdown">
+      <div><dt>Začetno stanje</dt><dd>{{ amountOrDash(store.opening()) }}</dd></div>
+      <div><dt>Prilivi do danes</dt><dd class="positive">+{{ euro(store.bankIncome()) }}</dd></div>
+      <div><dt>Odhodki do danes</dt><dd class="negative">{{ euro(-store.bankSpent()) }}</dd></div>
+    </dl>
+    <form (ngSubmit)="saveOpening()">
+      <app-field label="Začetno stanje v EUR" inputMode="decimal" [centEntry]="true" [(value)]="openingAmount"></app-field>
+      <button type="submit" class="primary" mat-flat-button>Shrani začetno stanje</button>
+      @if (openingMessage) { <p role="status">{{ openingMessage }}</p> }
+    </form>
+  </mat-card>
+
+  <mat-card appearance="outlined" class="panel">
+    <h2>Varnostni prihranki</h2>
+    <div class="bank-total savings">
+      <span>Na voljo za porabo</span>
+      <strong [class.negative]="(available() ?? 0) < 0">{{ amountOrDash(available()) }}</strong>
+    </div>
+    <dl class="bank-breakdown">
+      <div><dt>Prihranki na strani</dt><dd>{{ euro(store.bank().reserve) }}</dd></div>
+      <div><dt>Cilj za tri mesece porabe</dt><dd>{{ euro(store.reserveTarget()) }}</dd></div>
+    </dl>
+    <mat-progress-bar mode="determinate" [value]="reserveProgress()" aria-label="Napredek varnostnih prihrankov"></mat-progress-bar>
+    @if (store.setAsideExample() > 0) {
+      <button type="button" mat-button (click)="reserveAction = 'add'; reserveAmount = (store.setAsideExample() / 100).toFixed(2); reserveMessage = ''">
+        Uporabi predlog {{ euro(store.setAsideExample()) }}
+      </button>
+    }
+    <form (ngSubmit)="saveReserve()">
+      <div class="actions" role="group" aria-label="Premik prihrankov">
+        <button type="button" class="view-button" [attr.aria-pressed]="reserveAction === 'add'" (click)="reserveAction = 'add'; reserveMessage = ''">Daj na stran</button>
+        <button type="button" class="view-button" [attr.aria-pressed]="reserveAction === 'release'" (click)="reserveAction = 'release'; reserveMessage = ''">Vrni za porabo</button>
+      </div>
+      <app-field label="Znesek premika v EUR" inputMode="decimal" [centEntry]="true" [(value)]="reserveAmount"></app-field>
+      <button type="submit" class="primary" mat-flat-button>Potrdi premik</button>
+      <p class="hint">Premik spremeni znesek za porabo v aplikaciji.</p>
+      @if (reserveMessage) { <p role="status">{{ reserveMessage }}</p> }
+    </form>
+  </mat-card>
+</div>

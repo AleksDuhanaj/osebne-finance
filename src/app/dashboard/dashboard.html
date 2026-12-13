@@ -1,0 +1,65 @@
+<app-page-title title="Pregled" description="Povzetek prihodkov, odhodkov in stanja."></app-page-title>
+@if (store.profile(); as profile) { <p class="welcome">Pozdravljen, {{ profile.name }}.</p> }
+<div class="dashboard-controls">
+  <app-month-picker></app-month-picker>
+  <a class="dashboard-action" routerLink="/transakcije">+ Nova transakcija</a>
+</div>
+<div class="grid four">
+  <app-metric-card label="Razpoložljivo stanje" [amount]="euro(store.income() - store.expenses())"
+    note="Prihodki minus odhodki" [tone]="store.income() >= store.expenses() ? 'positive' : 'negative'"></app-metric-card>
+  <app-metric-card label="Prihodki" [amount]="euro(store.income())" tone="positive" note="Prilivi v izbranem mesecu"></app-metric-card>
+  <app-metric-card label="Odhodki" [amount]="euro(store.expenses())" tone="negative" note="Izdatki v izbranem mesecu"></app-metric-card>
+  <app-metric-card label="Stopnja prihranka" [amount]="store.savingsRate()" [tone]="store.expenses() > store.income() ? 'negative' : ''" note="(Prihodki − odhodki) ÷ prihodki"></app-metric-card>
+</div>
+<div class="grid split">
+  <mat-card appearance="outlined" class="panel">
+    <app-cash-flow [month]="store.month()" [transactions]="store.data().transactions"></app-cash-flow>
+    <a routerLink="/analitika" class="text-link">Odpri analitiko →</a>
+  </mat-card>
+  <mat-card appearance="outlined" class="panel">
+    <h2>Poraba po kategorijah</h2>
+    @for (item of store.spending(); track item.category) {
+      <div class="progress-label"><span>{{ item.category }}</span><strong>{{ euro(item.cents) }}</strong></div>
+      <mat-progress-bar mode="determinate" [value]="share(item.cents)" [attr.aria-label]="item.category"></mat-progress-bar>
+    } @empty { <p class="hint">Za ta mesec še nimaš odhodkov.</p> }
+  </mat-card>
+</div>
+<div class="grid two">
+  <mat-card appearance="outlined" class="panel">
+    <h2>Zadnje transakcije</h2>
+    @for (tx of recent(); track tx.id) {
+      <div class="recent-row">
+        <div><strong>{{ tx.description }}</strong><p class="hint">{{ tx.category }} · {{ tx.date }}</p></div>
+        <strong [class.positive]="tx.cents > 0" [class.negative]="tx.cents < 0">{{ euro(tx.cents) }}</strong>
+      </div>
+    } @empty { <p class="hint">Za ta mesec še nimaš transakcij.</p> }
+    <a routerLink="/transakcije" class="text-link">Vse transakcije →</a>
+  </mat-card>
+  <mat-card appearance="outlined" class="panel">
+    <h2>Varčevalni cilji</h2>
+    @for (goal of store.data().goals.slice(0, 3); track goal.id) {
+      <div class="progress-label"><span>{{ goal.name }}</span><strong>{{ euro(goal.saved) }} / {{ euro(goal.target) }}</strong></div>
+      <mat-progress-bar mode="determinate" [value]="progress(goal.saved, goal.target)" [attr.aria-label]="goal.name"></mat-progress-bar>
+    } @empty { <p class="hint">Trenutno še nimaš ciljev.</p> }
+    <a routerLink="/cilji" class="text-link">Odpri varčevalne cilje →</a>
+  </mat-card>
+</div>
+
+<mat-card appearance="outlined" class="panel budget-status">
+  <h2>Stanje proračunov</h2>
+  <div class="grid three">
+    @for (budget of store.budgetOverview(); track budget.id) {
+      <div class="budget-item">
+        <strong>{{ budget.category }}</strong>
+        <p>{{ euro(budget.spent) }} / {{ euro(budget.cents) }}</p>
+        <mat-progress-bar mode="determinate" [value]="progress(budget.spent, budget.cents)" [attr.aria-label]="budget.category"></mat-progress-bar>
+        @if (budget.spent > budget.cents) {
+          <p class="negative">Presežek {{ euro(budget.spent - budget.cents) }}</p>
+        } @else if (budget.spent >= budget.cents * 0.8) {
+          <p class="near-limit">Blizu omejitve · {{ euro(budget.cents - budget.spent) }} prosto</p>
+        } @else { <p class="hint">Preostanek {{ euro(budget.cents - budget.spent) }}</p> }
+      </div>
+    } @empty { <p class="hint">Za ta mesec še nimaš proračuna.</p> }
+  </div>
+  <a routerLink="/proracuni" class="text-link">Uredi proračune →</a>
+</mat-card>

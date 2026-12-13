@@ -1,0 +1,5 @@
+<mat-form-field appearance="outline" [class.calendar-field]="kind() === 'date' || kind() === 'month'">
+  <mat-label>{{ label() }}</mat-label>
+  <input #control matInput [type]="kind()" [value]="value()" [attr.autocomplete]="autocomplete()"
+    [attr.inputmode]="inputMode()" (click)="showCalendar(control)" (paste)="pasteAmount($event, control)" (input)="updateValue(control)" />
+</mat-form-field>

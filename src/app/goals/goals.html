@@ -1,0 +1,46 @@
+<app-page-title title="Cilji" description="Določi ciljni znesek in beleži prihranke."></app-page-title>
+<div class="grid three goal-summary">
+  <app-metric-card label="Skupaj privarčevano" [amount]="euro(savedTotal())" tone="positive" note="Prihranki pri vseh ciljih"></app-metric-card>
+  <app-metric-card label="Do ciljev še manjka" [amount]="euro(remainingTotal())" note="Seštevek nedoseženih zneskov"></app-metric-card>
+  <app-metric-card label="Doseženi cilji" [amount]="finished() + ' / ' + store.data().goals.length" note="Cilji z doseženim zneskom"></app-metric-card>
+</div>
+<div class="grid two">
+  @for (goal of store.data().goals; track goal.id) {
+    <mat-card appearance="outlined" class="panel">
+      <div class="goal-title"><h2>{{ goal.name }}</h2><strong>{{ percent(goal.saved, goal.target) }} %</strong></div>
+      <div class="progress-label"><span>Privarčevano</span><strong>{{ euro(goal.saved) }} / {{ euro(goal.target) }}</strong></div>
+      <mat-progress-bar mode="determinate" [value]="progress(goal.saved, goal.target)" [attr.aria-label]="goal.name"></mat-progress-bar>
+      @if (goal.saved >= goal.target) { <p class="positive">Cilj dosežen</p> }
+      @else { <p class="hint">Preostanek {{ euro(goal.target - goal.saved) }}</p> }
+      @if (contributing === goal.id) {
+        <form (ngSubmit)="addContribution(goal.id)">
+          <div class="actions goal-shortcuts" role="group" aria-label="Hitri znesek prispevka">
+            @for (amount of quickAmounts; track amount) {
+              <button type="button" class="view-button" (click)="contribution = amount.toFixed(2)">+{{ amount }} €</button>
+            }
+          </div>
+          <app-field label="Prispevek v EUR" inputMode="decimal" [centEntry]="true" [(value)]="contribution"></app-field>
+          @if (contributionError) { <p class="form-error" role="alert">{{ contributionError }}</p> }
+          <div class="actions">
+            <button type="submit" mat-flat-button>Shrani prispevek</button>
+            <button type="button" mat-button (click)="contributing = ''">Prekliči</button>
+          </div>
+        </form>
+      } @else {
+        <div class="actions">
+          <button type="button" mat-button (click)="contributing = goal.id; contribution = '0.00'; contributionError = ''">Dodaj prispevek</button>
+          <button type="button" mat-button (click)="remove(goal.id)">Izbriši</button>
+        </div>
+      }
+    </mat-card>
+  } @empty { <p class="hint">Dodaj prvi varčevalni cilj.</p> }
+</div>
+<mat-card appearance="outlined" class="panel">
+  <h2>Nov varčevalni cilj</h2>
+  <form class="inline-form" (ngSubmit)="save()">
+    <app-field label="Naziv cilja" [(value)]="name"></app-field>
+    <app-field label="Ciljni znesek v EUR" inputMode="decimal" [centEntry]="true" [(value)]="amount"></app-field>
+    <button type="submit" class="primary" mat-flat-button>Dodaj cilj</button>
+    @if (error) { <p class="form-error" role="alert">{{ error }}</p> }
+  </form>
+</mat-card>

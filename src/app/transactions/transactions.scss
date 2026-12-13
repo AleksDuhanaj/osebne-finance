@@ -1,0 +1,39 @@
+:host {
+  display: block;
+}
+.transactions-table th:nth-child(1),
+.transactions-table td:nth-child(1) { white-space: nowrap; }
+.transactions-table td:nth-child(2),
+.transactions-table td:nth-child(3) { min-width: 90px; overflow-wrap: anywhere; }
+.transactions-table td:nth-child(2) { font-weight: 650; }
+.transactions-table td:nth-child(3) { color: #b7b9d1; }
+.amount-column, .transactions-table .money { text-align: right; font-variant-numeric: tabular-nums; }
+.transactions-table td { vertical-align: middle; }
+
+.transaction-form { grid-template-columns: repeat(4, minmax(0, 1fr)); align-items: start; }
+.transaction-form > .segment, .transaction-form > .actions, .transaction-form > .form-error { grid-column: 1 / -1; }
+.filters { align-items: start; }
+.filters .segment { justify-self: end; }
+.segment {
+  display: inline-flex; flex-wrap: wrap; gap: 5px; padding: 5px;
+  background: #141622; border: 1px solid #34354a; border-radius: 12px; width: fit-content;
+}
+.segment .view-button { border-color: transparent; background: transparent; min-height: 36px; }
+.segment .view-button[aria-pressed='true'] { background: #383151; border-color: #74649f; }
+.segment .positive { color: #63e3b2; }
+.segment .negative { color: #ff9baf; }
+@media (max-width: 760px) {
+  .transaction-form { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .filters .segment { justify-self: start; }
+}
+@media (max-width: 400px) {
+  .transaction-form { grid-template-columns: minmax(0, 1fr); }
+}
+.transaction-stack { grid-template-columns: minmax(0, 1fr); }
+.month-summary { display: flex; align-items: baseline; flex-wrap: wrap; gap: 8px 14px; }
+.month-summary { padding: 10px 0 16px; }
+.month-summary > strong { text-transform: capitalize; }
+.month-summary span strong { margin-inline-start: 4px; }
+.category-field { width: 100%; min-width: 0; }
+.repeat-option { display: inline-flex; gap: 8px; align-items: center; grid-column: 1 / -1; width: fit-content; }
+.repeat-option input { width: auto; accent-color: #b6a4ff; }

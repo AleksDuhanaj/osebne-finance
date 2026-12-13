@@ -1,0 +1,107 @@
+<app-page-title title="Načrt vlaganja" description="Začni z zneskom, izberi rok in poglej, kako bi se lahko vrednost vplačila spreminjala."></app-page-title>
+<mat-card appearance="outlined" class="panel forecast-panel">
+  <h2>Koliko bi bilo vredno moje vplačilo?</h2>
+  <p class="hint">Vnesi znesek in rok. Aplikacija glede na rok izbere tri ponazoritvene scenarije in pokaže, koliko bi bilo lahko vredno vplačilo.</p>
+  <div class="actions forecast-presets" aria-label="Prednastavljeni roki">
+    <button type="button" class="view-button" (click)="selectScenario('short')">3 leta</button>
+    <button type="button" class="view-button" (click)="selectScenario('balanced')">5 let</button>
+    <button type="button" class="view-button" (click)="selectScenario('long')">10 let</button>
+  </div>
+  <form class="forecast-form" (ngSubmit)="calculate()">
+    <app-field label="Enkratno vplačilo v EUR" inputMode="decimal" [centEntry]="true" [value]="calculatorAmount()" (valueChange)="calculatorAmount.set($event)"></app-field>
+    <app-field label="Rok v letih" inputMode="numeric" [value]="years()" (valueChange)="years.set($event)"></app-field>
+    <button type="submit" class="primary" mat-flat-button>Izračunaj</button>
+    <p class="hint">Vpiši svoj rok od 1 do 50 let. Pri vplačilu 0.00 € kalkulator uporabi znesek iz primera razdelitve. Nižji scenarij prikaže tudi možnost izgube.</p>
+    @if (error()) { <p class="form-error" role="alert">{{ error() }}</p> }
+  </form>
+  @if (projection(); as input) {
+    @if (finalPoint(); as result) {
+      <div class="grid three forecast-metrics">
+        <app-metric-card label="Vplačilo" [amount]="euro(input.principal)" [note]="'Enkratni vložek · ' + input.years + ' let'"></app-metric-card>
+        <app-metric-card label="Ocenjena končna vrednost" [amount]="euro(result.middle)" [note]="'Ob predpostavki ' + input.rates.middle + ' % letno'"></app-metric-card>
+        <app-metric-card label="Ocenjeni dobiček ali izguba" [amount]="signedEuro(result.middle - input.principal)"
+          [tone]="result.middle < input.principal ? 'negative' : 'positive'" note="Končna vrednost minus vplačilo"></app-metric-card>
+      </div>
+      <h3>Kako se vrednost spreminja skozi leta</h3>
+      <ul class="forecast-legend" aria-label="Legenda">
+        <li><i class="low"></i> Nižji scenarij · {{ input.rates.low }} %</li>
+        <li><i class="middle"></i> Osnovni scenarij · {{ input.rates.middle }} %</li>
+        <li><i class="high"></i> Višji scenarij · {{ input.rates.high }} %</li>
+      </ul>
+      <div class="chart-readout" aria-live="polite">
+        @if (inspected(); as selected) {
+          <strong>{{ selected.label }} · leto {{ selected.year }} · {{ selected.rate }} % letno</strong>
+          <span>Vrednost {{ euro(selected.value) }}</span>
+          <span [class.negative]="selected.gain < 0" [class.positive]="selected.gain > 0">
+            {{ selected.gain < 0 ? 'Izguba' : 'Dobiček' }} {{ signedEuro(selected.gain) }}
+          </span>
+        } @else {
+          <span class="hint">Z miško, dotikom ali tipko Tab izberi stolpec za prikaz vrednosti in dobička.</span>
+        }
+      </div>
+      <div class="forecast-scroll" tabindex="0" role="region" aria-label="Graf ocenjene vrednosti po letih">
+        <ul class="forecast-chart">
+          @for (point of forecast(); track point.year) {
+            <li>
+              <div class="forecast-bars">
+                @for (scenario of chartScenarios; track scenario.key) {
+                  <button type="button" [class]="scenario.key"
+                    [style.height.%]="100 * point[scenario.key] / forecastMax()"
+                    [attr.aria-label]="scenario.label + ', leto ' + point.year + ', vrednost ' + euro(point[scenario.key]) + ', sprememba ' + signedEuro(point[scenario.key] - input.principal)"
+                    (mouseenter)="inspect(scenario.label, point.year, input.rates[scenario.key], point[scenario.key])"
+                    (focus)="inspect(scenario.label, point.year, input.rates[scenario.key], point[scenario.key])"
+                    (click)="inspect(scenario.label, point.year, input.rates[scenario.key], point[scenario.key])"></button>
+                }
+              </div>
+              <span>Leto {{ point.year }}</span>
+            </li>
+          }
+        </ul>
+      </div>
+      <p class="hint">Razpon ob koncu obdobja: {{ euro(result.low) }} do {{ euro(result.high) }}. Prikazane stopnje so ponazoritvene predpostavke. Dejanska vrednost je odvisna od naložbe, stroškov, davkov in gibanja trga.</p>
+    }
+  }
+</mat-card>
+
+<details class="investment-details">
+  <summary>Proračun in primer razdelitve vlaganja</summary>
+<app-month-picker></app-month-picker>
+<div class="grid three">
+  <app-metric-card label="Mesečni presežek" [amount]="euro(surplus())" note="Pozitivna razlika med vnesenimi prilivi in odhodki"></app-metric-card>
+  <app-metric-card label="Varnostni prihranki" [amount]="euro(store.bank().reserve)" [note]="'Modelni cilj ' + euro(store.reserveTarget())"></app-metric-card>
+  <app-metric-card label="Modelni proračun za vlaganje" [amount]="euro(possible())" note="Prosti del presežka po dopolnitvi prihrankov"></app-metric-card>
+</div>
+<div class="grid two">
+  <mat-card appearance="outlined" class="panel">
+    <h2>Koliko je na voljo?</h2>
+    <p class="hint">Izračun do {{ store.date() }} za izbrani mesec.</p>
+    @if (freeBalance() === undefined) {
+      <p>Za izračun proračuna manjka začetno stanje tega meseca.</p>
+      <a routerLink="/banka" class="text-link">Vnesi začetno stanje →</a>
+    } @else {
+      <div class="progress-label"><span>Uporaben presežek po obstoječih prihrankih</span><strong>{{ euro(usableSurplus()) }}</strong></div>
+      <div class="progress-label"><span>Od tega za dopolnitev prihrankov</span><strong>{{ euro(reserveFirst()) }}</strong></div>
+      <div class="progress-label"><span>Preostane za primer vlaganja</span><strong class="positive">{{ euro(possible()) }}</strong></div>
+    }
+    <app-field label="Znesek za razdelitev v EUR" inputMode="decimal" [centEntry]="true" [value]="amount()" (valueChange)="amount.set($event)"></app-field>
+    <p class="hint">Pri vnosu 0.00 € se uporabi modelni proračun. Vnos lastnega zneska je simulacija.</p>
+    @if (amount() !== '0.00' && base() > possible()) {
+      <p class="negative">Primer presega modelni proračun za vlaganje.</p>
+    }
+  </mat-card>
+  <mat-card appearance="outlined" class="panel">
+    <h2>{{ scenario().name }}</h2>
+    <p>{{ scenario().detail }}</p>
+    <div class="allocation-bar" aria-hidden="true">
+      <span [style.flex-grow]="scenario().cash"></span><span [style.flex-grow]="scenario().bonds"></span><span [style.flex-grow]="scenario().equity"></span>
+    </div>
+    <div class="progress-label"><span>Likvidno varčevanje · {{ scenario().cash }} %</span><strong>{{ euro(allocation().cash) }}</strong></div>
+    <div class="progress-label"><span>Razpršene obveznice · {{ scenario().bonds }} %</span><strong>{{ euro(allocation().bonds) }}</strong></div>
+    <div class="progress-label"><span>Globalne delnice · {{ scenario().equity }} %</span><strong>{{ euro(allocation().equity) }}</strong></div>
+    <div class="progress-label allocation-total"><span>Skupaj razporejeno</span><strong>{{ euro(base()) }}</strong></div>
+    <p class="hint">Zneski predstavljajo razporeditev vplačila. To so učni scenariji. Pri izbiri primerjaj tveganje, stroške, dostopnost denarja in davčno obravnavo.</p>
+    <a class="text-link" href="https://www.investor.gov/introduction-investing/getting-started/asset-allocation">Vir o razpršitvi in tveganju</a>
+  </mat-card>
+</div>
+
+</details>

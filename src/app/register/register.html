@@ -1,0 +1,14 @@
+<app-page-title title="Registracija" description="Ustvari račun za ta brskalnik."></app-page-title>
+<div class="account">
+  <mat-card appearance="outlined" class="panel">
+    <form (ngSubmit)="submit()">
+      <app-field label="Ime" autocomplete="name" [(value)]="name"></app-field>
+      <app-field label="E-pošta" kind="email" autocomplete="email" [(value)]="email"></app-field>
+      <app-field label="Geslo" kind="password" autocomplete="new-password" [(value)]="password"></app-field>
+      <p class="hint">Podatki ostanejo v tem brskalniku. Uporabi testni e-naslov in testno geslo. Geslo naj ima vsaj 8 znakov.</p>
+      @if (error) { <p class="form-error" role="alert">{{ error }}</p> }
+      <button type="submit" class="primary" mat-flat-button [disabled]="busy">Ustvari račun</button>
+      <a routerLink="/prijava">Nazaj na prijavo</a>
+    </form>
+  </mat-card>
+</div>

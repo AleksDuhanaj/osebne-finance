@@ -1,0 +1,83 @@
+<app-page-title title="Transakcije" description="Dodaj, poišči in uredi prihodke ter odhodke."></app-page-title>
+<app-month-picker [navigation]="true" (monthChange)="changeMonth($event)"></app-month-picker>
+<div class="month-summary">
+  <strong>{{ monthName() }}</strong>
+  <span>Prihodki <strong class="positive">{{ euro(store.income()) }}</strong></span>
+  <span>Poraba <strong class="negative">{{ euro(-store.expenses()) }}</strong></span>
+</div>
+<div class="grid transaction-stack">
+  <mat-card appearance="outlined" class="panel">
+    <h2 #editor tabindex="-1">{{ editing ? 'Uredi transakcijo' : 'Nova transakcija' }}</h2>
+    <form class="transaction-form" (ngSubmit)="save()">
+      <div class="segment" role="group" aria-label="Vrsta transakcije">
+        <button type="button" class="view-button negative" [attr.aria-pressed]="kind === 'expense'" (click)="kind = 'expense'">− Odhodek</button>
+        <button type="button" class="view-button positive" [attr.aria-pressed]="kind === 'income'" (click)="kind = 'income'">+ Prihodek</button>
+      </div>
+      <app-field label="Opis" [(value)]="description"></app-field>
+      <mat-form-field appearance="outline" class="category-field">
+        <mat-label>Kategorija</mat-label>
+        <input matInput aria-label="Kategorija" name="category" autocomplete="off"
+          [(ngModel)]="category" [matAutocomplete]="categoryOptions" />
+        <mat-autocomplete #categoryOptions="matAutocomplete">
+          @for (name of categories(); track name) {
+            <mat-option [value]="name">{{ name }}</mat-option>
+          }
+        </mat-autocomplete>
+      </mat-form-field>
+      <app-field label="Znesek v EUR" inputMode="decimal" [centEntry]="true" [(value)]="amount"></app-field>
+      <app-field label="Datum" kind="date" [openCalendar]="true" [(value)]="date"></app-field>
+      @if (!editing) {
+        <label class="repeat-option">
+          <input type="checkbox" name="repeat" [(ngModel)]="repeat" />
+          Samodejno ponovi vsak mesec
+        </label>
+      }
+      @if (error) { <p role="alert" class="form-error">{{ error }}</p> }
+      <div class="actions">
+        <button type="submit" mat-flat-button>Shrani transakcijo</button>
+        @if (editing) { <button type="button" mat-button (click)="reset()">Prekliči</button> }
+      </div>
+    </form>
+  </mat-card>
+  <mat-card appearance="outlined" class="panel">
+    <div class="actions">
+      <h2>Seznam transakcij</h2>
+      <button type="button" mat-button [disabled]="!visible().length" (click)="exportCsv()">Izvozi prikazane (CSV)</button>
+    </div>
+    <div class="grid two filters">
+      <app-field label="Išči po opisu ali kategoriji" [value]="query()" (valueChange)="query.set($event)"></app-field>
+      <div class="segment" role="group" aria-label="Prikaz transakcij">
+        <button type="button" class="view-button" [attr.aria-pressed]="filter() === 'all'" (click)="filter.set('all')">Vse</button>
+        <button type="button" class="view-button" [attr.aria-pressed]="filter() === 'income'" (click)="filter.set('income')">Prihodki</button>
+        <button type="button" class="view-button" [attr.aria-pressed]="filter() === 'expense'" (click)="filter.set('expense')">Odhodki</button>
+      </div>
+    </div>
+    @if (visible().length) {
+      <div class="table-wrap" tabindex="0" role="region" aria-label="Seznam transakcij">
+        <table class="transactions-table">
+          <thead><tr><th>Datum</th><th>Opis</th><th>Kategorija</th><th class="amount-column">Znesek</th><th>Dejanja</th></tr></thead>
+          <tbody>
+            @for (tx of visible(); track tx.id) {
+              <tr><td>{{ tx.date }}</td><td>{{ tx.description }}</td><td>{{ tx.category }}</td>
+                <td class="money" [class.positive]="tx.cents > 0" [class.negative]="tx.cents < 0">{{ euro(tx.cents) }}</td>
+                <td><button mat-button type="button" (click)="edit(tx); editor.focus()">Uredi</button>
+                <button mat-button type="button" (click)="remove(tx.id)">Izbriši</button></td></tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    } @else { <p class="hint">Za izbrani mesec in filter ni transakcij.</p> }
+  </mat-card>
+  @if (recurring().length) {
+    <mat-card appearance="outlined" class="panel">
+      <h2>Mesečna ponavljanja</h2>
+      <p class="hint">Aplikacija vnese zapadle ponovitve ob odprtju. Če izbrani dan v mesecu manjka, uporabi zadnji dan meseca.</p>
+      @for (rule of recurring(); track rule.template.id) {
+        <div class="month-summary">
+          <span><strong>{{ rule.template.description }}</strong> · {{ euro(rule.template.cents) }}</span>
+          <button type="button" mat-button (click)="stopRecurring(rule.template.id)">Ustavi ponavljanje</button>
+        </div>
+      }
+    </mat-card>
+  }
+</div>

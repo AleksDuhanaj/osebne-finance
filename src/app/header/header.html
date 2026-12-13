@@ -1,0 +1,38 @@
+<header>
+  <mat-toolbar
+    ><div class="wrap">
+      <a routerLink="/" class="brand"><span class="brand-mark"><fa-icon [icon]="wallet"></fa-icon></span> Osebne finance</a>
+      <nav aria-label="Glavna navigacija">
+        <a routerLink="/pregled" routerLinkActive="active" ariaCurrentWhenActive="page"
+          ><fa-icon [icon]="overview"></fa-icon> Pregled</a
+        >
+        <a routerLink="/analitika" routerLinkActive="active" ariaCurrentWhenActive="page">
+          <fa-icon [icon]="analytics"></fa-icon> Analitika
+        </a>
+        <a routerLink="/transakcije" routerLinkActive="active" ariaCurrentWhenActive="page"
+          ><fa-icon [icon]="transfers"></fa-icon> Transakcije</a
+        >
+        <a routerLink="/proracuni" routerLinkActive="active" ariaCurrentWhenActive="page"
+          ><fa-icon [icon]="chart"></fa-icon> Proračuni</a
+        >
+        <a routerLink="/cilji" routerLinkActive="active" ariaCurrentWhenActive="page"
+          ><fa-icon [icon]="target"></fa-icon> Cilji</a
+        >
+        <a routerLink="/banka" routerLinkActive="active" ariaCurrentWhenActive="page">
+          <fa-icon [icon]="bank"></fa-icon> Bančno stanje
+        </a>
+        <a routerLink="/vlaganje" routerLinkActive="active" ariaCurrentWhenActive="page">
+          <fa-icon [icon]="investing"></fa-icon> Načrt vlaganja
+        </a>
+      </nav>
+      @if (store.profile()) {
+        <button type="button" class="signin" (click)="logout()"><fa-icon [icon]="user"></fa-icon> Odjava</button>
+      } @else {
+        <a routerLink="/prijava" routerLinkActive="active" ariaCurrentWhenActive="page" class="signin">
+          <fa-icon [icon]="user"></fa-icon> Prijava
+        </a>
+      }
+      @if (error) { <p role="alert">{{ error }}</p> }
+    </div></mat-toolbar
+  >
+</header>
